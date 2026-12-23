@@ -329,6 +329,15 @@
   .rz-table tr.rz-topzone td { background:#FFFBEF; }
   .rz-legend { display:flex; gap:22px; flex-wrap:wrap; font-size:11px; color:#5F5E5A; margin-top:10px; }
   @media (max-width:760px){ .rz-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  /* Base de cálculo de conversión (selector local de Región → Zona) */
+  .rz-base { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; margin-bottom:12px; }
+  .rz-base-label { font-size:11px; font-weight:800; color:#1a1a19; }
+  .rz-base-btns { display:flex; flex-wrap:wrap; gap:6px; }
+  .rz-base-btns .chip-btn { font-family:inherit; line-height:1.5; color:#1a1a19; transition:background .2s ease, color .2s ease, border-color .2s ease; }
+  .rz-base-btns .chip-btn:hover { color:#E85B1D; }
+  .rz-base-btns .chip-btn.active { color:#fff; }
+  .rz-base-btns .chip-btn:focus-visible { outline:2px solid #E85B1D; outline-offset:2px; }
+  @media print { .rz-base-btns .chip-btn { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 
   .macro-head { margin:2rem 0 1rem; padding:12px 16px; border-radius:10px; background:linear-gradient(100deg,#1a1a19,#3a2418); color:#fff; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
   .macro-head h2 { margin:0; font-size:15px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; } .macro-head h2 span { color:#F2925A; }
@@ -383,6 +392,25 @@
   .cm-kpi .s { font-size:10.5px; color:#888780; }
   #cmTable td.cm-cur, #cmTable th.cm-cur { background:#FFF2EB; }
   @media (max-width:980px){ .cm-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+  /* Comparativo de ventas acumuladas al día de corte (debajo de ventasAcumChart) */
+  .ak-chart-card { margin-bottom:18px; }
+  .ak-block { margin-bottom:1.5rem; }
+  .ak-title { font-size:12.5px; font-weight:800; color:#1a1a19; margin-bottom:10px; }
+  .ak-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .ak-card { --ak:#E85B1D; background:#fff; border:0.5px solid #D3D1C7; border-top:4px solid var(--ak); border-radius:10px; padding:11px 14px 12px; box-shadow:0 2px 8px rgba(0,0,0,.07); break-inside:avoid; }
+  .ak-card.prev { --ak:#185FA5; } .ak-card.best { --ak:#3B6D11; }
+  .ak-card .l { display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ak); }
+  .ak-card .l svg { width:15px; height:15px; flex:0 0 15px; }
+  .ak-card .m { font-size:12.5px; font-weight:700; color:#1a1a19; margin-top:3px; }
+  .ak-card .v { font-size:32px; font-weight:800; line-height:1.15; color:var(--ak); font-variant-numeric:tabular-nums; }
+  .ak-card .v small { font-size:11px; font-weight:600; color:#888780; }
+  .ak-card .v.nd { font-size:20px; line-height:1.8; color:#888780; }
+  .ak-card .d { font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .ak-card .d span { font-size:10.5px; font-weight:400; color:#888780; }
+  .ak-card .s { font-size:10.5px; color:#888780; margin-top:2px; }
+  @media screen and (max-width:700px){ .ak-grid { grid-template-columns:1fr; } }
+  @media print { .ak-block { break-inside:avoid; } .ak-card { box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 
   .wk-ranges { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
   .wk-range { display:flex; align-items:center; gap:6px; font-size:12px; padding:6px 10px; border-radius:8px; border:1px solid #D3D1C7; background:#fff; }
@@ -484,57 +512,52 @@
   .fc-chip:hover { border-color:#E85B1D; color:#fff; }
   .fc-chip.active { background:#E85B1D; border-color:#E85B1D; color:#fff; font-weight:700; }
   .fc-note { text-align:center; color:#888; font-size:10.5px; margin-top:1rem; }
-  /* ---- Funnel comercial: composición del total, base comercial y excluidos ---- */
   .fc-total-row .fc-stage { background:#E85B1D; }
-  .fc-comp { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-areas:"n r x" "b b e"; column-gap:12px; row-gap:0; width:100%; max-width:760px; margin:0 auto 4px; }
-  .fc-comp-card { grid-row:1; margin:0; width:100%; text-align:center; }
-  .fc-comp-card .fc-stage-name, .fc-comp-card .fc-stage-sub { text-align:center; }
-  .fc-comp-card .fc-stage-count { font-size:24px; }
-  .fc-stage-sub { font-size:10.5px; opacity:.85; margin-top:6px; }
-  .fc-comp-n { grid-area:n; background:#F2925A; }
-  .fc-comp-r { grid-area:r; background:#C6401A; }
-  .fc-comp-x { grid-area:x; background:#3a3a38; border:1.5px dashed #888780; box-shadow:none; color:#D3D1C7; }
-  .fc-comp-x .fc-stage-conv { background:rgba(255,255,255,.10); }
-  .fc-base { grid-area:b; display:flex; flex-direction:column; align-items:stretch; }
-  .fc-bracket { height:14px; border:2px solid #F8B686; border-top:none; border-radius:0 0 10px 10px; margin:0 18% 0; position:relative; }
-  .fc-bracket-stem { width:2px; height:12px; background:#F8B686; margin:0 auto; }
-  .fc-base-box { background:linear-gradient(135deg,#E85B1D,#C6401A); border:2px solid #F8B686; border-radius:10px; color:#fff; text-align:center; padding:12px 14px; box-shadow:0 4px 16px rgba(232,91,29,.35); }
-  .fc-base-label { font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
-  .fc-base-count { font-size:30px; font-weight:900; line-height:1.15; margin-top:2px; }
-  .fc-base-pct { display:inline-block; margin-top:4px; font-size:11.5px; font-weight:700; background:rgba(255,255,255,.18); padding:1px 10px; border-radius:10px; }
-  .fc-excl { grid-area:e; display:flex; flex-direction:column; align-items:stretch; }
-  .fc-excl-stem { width:0; height:26px; border-left:2px dashed #888780; margin:0 auto; }
-  .fc-excl-box { border:1.5px dashed #888780; border-radius:10px; color:#D3D1C7; text-align:center; padding:10px 10px; background:rgba(255,255,255,.03); }
-  .fc-excl-label { font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#B4B2A9; }
-  .fc-excl-count { font-size:22px; font-weight:800; line-height:1.2; color:#fff; }
-  .fc-excl-sub { font-size:10.5px; opacity:.85; margin-top:2px; }
-  .fc-stop { display:inline-block; margin-top:6px; font-size:10.5px; font-weight:700; color:#F09595; border:1px solid rgba(240,149,149,.5); border-radius:10px; padding:1px 9px; }
-  .fc-into { text-align:center; color:#F8B686; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin:10px 0 8px; }
   .fc-side-label small { display:block; color:#888780; font-size:10.5px; margin-top:2px; }
   .fc-venta-box-base { background:linear-gradient(135deg,#1F9E56,#0B5C33); border-color:#8FD6A8; box-shadow:0 6px 22px rgba(31,158,86,.28); }
   .fc-venta-box-base .fc-venta-label { color:#BFF0CF; }
   .fc-note-warn { color:#E8B04B; }
   .fc-historical-badge[hidden] { display:none; }
-  /* ---- Composición de leads: contraer / expandir ---- */
-  .fc-comp-toggle { display:inline-flex; align-items:center; gap:8px; margin:10px auto 4px; padding:6px 16px; border-radius:16px; border:1.5px solid #E85B1D; background:rgba(232,91,29,.12); color:#F8B686; font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:.04em; cursor:pointer; transition:background .2s ease, color .2s ease; }
-  .fc-comp-toggle:hover, .fc-comp-toggle:focus-visible { background:#E85B1D; color:#fff; outline:none; }
-  .fc-comp-toggle-icon { display:inline-block; font-size:12px; transition:transform .35s ease; }
-  .fc-comp-toggle[aria-expanded="true"] .fc-comp-toggle-icon { transform:rotate(180deg); }
-  .fc-comp-collapse { display:grid; grid-template-rows:0fr; opacity:0; width:100%; transition:grid-template-rows .4s ease, opacity .3s ease; }
-  .fc-comp-collapse.is-open { grid-template-rows:1fr; opacity:1; }
-  .fc-comp-inner { overflow:hidden; min-height:0; }
-  .fc-comp-collapse .fc-comp { padding:6px 4px 10px; }
-  .fc-comp-collapse:not(.is-open) .fc-comp { visibility:hidden; transition:visibility 0s .4s; }
-  @media (prefers-reduced-motion: reduce){ .fc-comp-collapse, .fc-comp-toggle-icon { transition:none; } }
   @media (max-width:640px){
-    .fc-comp { grid-template-columns:1fr; grid-template-areas:"n" "r" "b" "x" "e"; row-gap:10px; }
-    .fc-comp-card { grid-row:auto; }
-    .fc-bracket { display:none; }
-    .fc-bracket-stem { display:none; }
-    .fc-excl-stem { height:6px; border-left:none; }
     .fc-row { grid-template-columns:1fr 84px; gap:8px; }
     .fc-venta-box { min-width:0; width:100%; padding:1.1rem 1rem; }
   }
+  /* ---- Funnel comercial: recorrido centrado + bifurcación Escalated / Calificados (solo #fcStages) ---- */
+  #fcStages { --fc-gap:18px; }
+  #fcStages .fc-row { grid-template-columns:112px minmax(0,1fr) 112px; gap:16px; max-width:920px; }
+  #fcStages .fc-row > .fc-stage, #fcStages .fc-branches { grid-column:2; }
+  #fcStages .fc-stage { text-align:center; border-radius:10px; box-shadow:none; padding:9px 10px 10px; }
+  #fcStages .fc-stage-count { font-size:27px; margin-top:1px; }
+  #fcStages .fc-stage-desc { font-size:10.5px; font-weight:400; line-height:1.3; opacity:.92; margin-top:1px; }
+  #fcStages .fc-est { max-width:760px; margin:12px auto 0; text-align:center; color:#A9A79F; font-size:10.5px; line-height:1.45; }
+  #fcStages .fc-side-label.is-left { grid-column:1; grid-row:1; text-align:right; }
+  #fcStages .fc-side-label.is-right { grid-column:3; grid-row:1; }
+  #fcStages .fc-down { height:20px; line-height:20px; text-align:center; color:#888780; font-size:14px; }
+  #fcStages .fc-branches { grid-row:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--fc-gap); width:100%; }
+  #fcStages .fc-branches .fc-stage { width:100%; height:100%; margin:0; }
+  #fcStages .fc-fork { grid-column:2; position:relative; height:42px; }
+  #fcStages .fc-fork i { position:absolute; background:#888780; }
+  #fcStages .fc-fork .stem { left:50%; top:4px; width:2px; height:13px; margin-left:-1px; }
+  #fcStages .fc-fork .bar { left:calc((100% - var(--fc-gap)) / 4); right:calc((100% - var(--fc-gap)) / 4); top:16px; height:2px; }
+  #fcStages .fc-fork .leg { top:16px; width:2px; height:13px; margin-left:-1px; }
+  #fcStages .fc-fork b { position:absolute; top:24px; width:20px; margin-left:-10px; height:16px; line-height:16px; text-align:center; color:#888780; font-size:14px; font-weight:400; }
+  #fcStages .fc-fork .l { left:calc((100% - var(--fc-gap)) / 4); }
+  #fcStages .fc-fork .r { left:calc(100% - (100% - var(--fc-gap)) / 4); }
+  @media (max-width:760px){
+    #fcStages { --fc-gap:10px; }
+    #fcStages .fc-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px 10px; }
+    #fcStages .fc-row > .fc-stage, #fcStages .fc-branches, #fcStages .fc-fork { grid-column:1 / -1; }
+    #fcStages .fc-side-label { grid-column:1 / -1; grid-row:2; text-align:center; }
+    #fcStages .fc-side-label b { display:inline; font-size:13px; margin-right:4px; }
+    #fcStages .fc-side-label.is-left { grid-column:1; grid-row:2; text-align:center; }
+    #fcStages .fc-side-label.is-right { grid-column:2; grid-row:2; text-align:center; }
+    #fcStages .fc-stage + .fc-side-label.is-right { grid-column:1 / -1; }
+    #fcStages .fc-stage-name { font-size:11px; }
+    #fcStages .fc-stage-count { font-size:25px; }
+    #fcStages .fc-stage-conv { font-size:10.5px; }
+    #fcStages .fc-stage-desc { font-size:10px; }
+  }
+  @media print { #fcStages .fc-stage { break-inside:avoid; } }
 /* ===== Página 5 — Ventas semanales ===== */
 .vs-kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:1.5rem; }
 @media (max-width:1280px){ .vs-kpis { grid-template-columns:repeat(6,minmax(0,1fr)); } .vs-kpis > * { grid-column:span 2; } .vs-kpis > :nth-child(n+4) { grid-column:span 3; } }
@@ -664,7 +687,7 @@ td.lc-nd { text-align:right; }
   <h1 class="dashboard-page-heading" id="dashboardPageHeading">Ventas y conversión</h1>
   <section class="dashboard-view is-active" id="pageVentas" data-page-view="ventas">
   <p class="section-label" id="acumSection">Ventas acumuladas por día — histórico mensual <span style="font-weight:400;color:#888780;text-transform:none;letter-spacing:0;">· nacional: la fuente no se abre por región / zona / gestor</span></p>
-  <div class="card" style="margin-bottom:1.5rem;">
+  <div class="card ak-chart-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
       <div class="card-title" id="acumTitle" style="margin-bottom:0;">Comparación de curvas de venta acumulada (canal Digital, todos los programas)</div>
       <div class="chipbar" id="acumToggle">
@@ -674,6 +697,10 @@ td.lc-nd { text-align:right; }
     </div>
     <div style="position:relative;width:100%;height:340px;"><canvas id="ventasAcumChart"></canvas></div>
     <p class="note-partial">Cada línea es un mes; el eje X es el día del mes (no fecha calendario), para poder comparar el ritmo de cada mes al mismo número de días transcurridos. Noviembre (cierre) y Diciembre (en curso) están resaltados; los meses anteriores se muestran en gris tenue como referencia histórica.</p>
+  </div>
+  <div class="card ak-block" id="acumKpiBlock" aria-live="polite">
+    <div class="ak-title" id="acumKpiTitle"></div>
+    <div class="ak-grid" id="acumKpis"></div>
   </div>
 
   <p class="section-label" id="canalMesSection">Avance de ventas por canal — mes a mes (todos los programas) <span style="font-weight:400;color:#888780;text-transform:none;letter-spacing:0;">· nacional: la fuente no se abre por región / zona / gestor</span></p>
@@ -772,6 +799,14 @@ td.lc-nd { text-align:right; }
   </div>
   <div class="card rz-card">
     <div class="card-title">Región → Zona — Canal Digital <span style="font-weight:400;opacity:.85;">(leads DARWIN vs. ventas reporte comercial · clic en encabezado para ordenar · clic en una región para contraer)</span></div>
+    <div class="rz-base">
+      <span class="rz-base-label" id="rzBaseLabel">Base de cálculo de conversión</span>
+      <div class="rz-base-btns" id="rzBaseToggle" role="group" aria-labelledby="rzBaseLabel">
+        <button type="button" class="chip-btn active" data-v="todos" aria-pressed="true" onclick="setRzLeadStage('todos')">Todos los leads</button>
+        <button type="button" class="chip-btn" data-v="calificados" aria-pressed="false" onclick="setRzLeadStage('calificados')">Solo calificados</button>
+        <button type="button" class="chip-btn" data-v="calificados_escalados" aria-pressed="false" onclick="setRzLeadStage('calificados_escalados')">Calificados + Escalados</button>
+      </div>
+    </div>
     <div class="rz-toolbar">
       <div class="filter-count" id="rzScope" style="margin-left:0;"></div>
       <div class="rz-actions"><span onclick="rzToggleAll(false)">Expandir todo</span> · <span onclick="rzToggleAll(true)">Contraer todo</span></div>
@@ -4027,7 +4062,24 @@ function rzSortBy(key){ if(rzSort.key===key) rzSort.dir*=-1; else rzSort={key, d
 function rzToggle(r){ rzCollapsed.has(r) ? rzCollapsed.delete(r) : rzCollapsed.add(r); renderRegionZona(); }
 function rzToggleAll(collapse){ RZ_REGIONES.forEach(r=> collapse ? rzCollapsed.add(r) : rzCollapsed.delete(r)); renderRegionZona(); }
 
-function rzZonaRows(){
+// Selector local "Base de cálculo de conversión": solo cambia qué leads cuentan en este indicador (etapa más avanzada, l.stage).
+// Se aplica después de los filtros globales; ventas, metas y cumplimiento no cambian.
+let rzLeadStageFilter = 'todos';   // 'todos' | 'calificados' | 'calificados_escalados'
+const RZ_BASES = {
+  todos: { etapas:null, kpi:'Total de leads', col:'Cantidad de leads', sub:'total de leads', nota:'todos los leads del periodo' },
+  calificados: { etapas:['e5','e6','e7','e8'], kpi:'Total de leads calificados', col:'Leads calificados', sub:'leads calificados',
+    nota:'solo los leads cuya etapa más avanzada es Calificados o posterior (Seguimiento, Visita, Cita)' },
+  calificados_escalados: { etapas:['esc','e5','e6','e7','e8'], kpi:'Total de calificados + escalados', col:'Calificados + escalados', sub:'calificados y escalados',
+    nota:'los leads cuya etapa más avanzada es Escalated, Calificados o posterior (Seguimiento, Visita, Cita)' },
+};
+function setRzLeadStage(v){
+  rzLeadStageFilter = v;
+  document.querySelectorAll('#rzBaseToggle .chip-btn').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on)); });
+  renderRegionZona();
+}
+// etapaBase es opcional: sin él devuelve todos los leads (lo usa la validación de consistencia entre páginas)
+function rzZonaRows(etapaBase='todos'){
+  const etapas = RZ_BASES[etapaBase].etapas;
   const P = MESES_DATA[currentMes];
   const base = P.todos.ciudades;                  // meta digital por zona (única, compartida entre programas)
   const p = P[currentProd];
@@ -4042,8 +4094,9 @@ function rzZonaRows(){
     if(l.fecha.slice(0,7)!==ym || (GF.gestor&&l.gnom!==GF.gestor)) return;
     if(!leadTipoPass(l)) return;   // filtro global "Tipo de leads" (todos / solo nuevos)
     const assignment=classifyCommercialLead(l), key=commercialZoneKey(assignment.region,assignment.zone);
-    leadsBy.set(key,(leadsBy.get(key)||0)+1);
-    if(assignment.region==='Sin región') unmatchedPipelines.set(l.ciudad,(unmatchedPipelines.get(l.ciudad)||0)+1);
+    const cuenta = !etapas || etapas.includes(l.stage) ? 1 : 0;   // con 0 la zona conserva su fila
+    leadsBy.set(key,(leadsBy.get(key)||0)+cuenta);
+    if(cuenta && assignment.region==='Sin región') unmatchedPipelines.set(l.ciudad,(unmatchedPipelines.get(l.ciudad)||0)+1);
   });
   const rows = base.map(c=>{
     const zone=normalizeCommercialZone(c.ciudad);
@@ -4054,7 +4107,7 @@ function rzZonaRows(){
   const rowKeys=new Set(rows.map(r=>commercialZoneKey(r.region,r.zona)));
   RZ_EXTRA_LIMA.forEach(zone=>{
     const key=commercialZoneKey('Lima',zone), leads=leadsBy.get(key)||0;
-    if(leads&&!rowKeys.has(key)){
+    if(leadsBy.has(key)&&!rowKeys.has(key)){
       rows.push({region:'Lima',zona:zone,leads,ventas:0,meta:0,conv:null,cump:null,extra:true});
       rowKeys.add(key);
     }
@@ -4085,7 +4138,8 @@ function rzConvCell(v, t, maxConv, isTop){
   return `<span class="rz-conv-wrap">${isTop?'<span class="rz-top" title="Top 3 conversión">★</span>':''}<span class="rz-bar"><div style="width:${w}%;background:${col};"></div></span><span class="rz-badge ${c}" style="min-width:58px;">${v.toFixed(1)}%</span></span>`;
 }
 function renderRegionZona(){
-  const {rows:allRows, fuera} = rzZonaRows();
+  const {rows:allRows, fuera} = rzZonaRows(rzLeadStageFilter);
+  const B = RZ_BASES[rzLeadStageFilter];
   // Los leads usan la asignación compartida; ventas y metas siguen al nivel del reporte comercial.
   const zKey = GF.zona ? normalizeCommercialZone(GF.zona) : '';
   const filt = !!(zKey || GF.region);
@@ -4098,9 +4152,9 @@ function renderRegionZona(){
   const T = rzAgg('TOTAL', rows);
   const cumpCls = T.cump===null?'none':(T.cump>=100?'green':(T.cump>=80?'amber':'red'));
   document.getElementById('rzKpis').innerHTML = `
-    <div class="rz-kpi"><div class="rz-kpi-label">Total leads${leadSoloNuevos()?' nuevos':''}</div><div class="rz-kpi-val">${T.leads.toLocaleString()}</div><div class="rz-kpi-sub">${scope} · DARWIN ${MES_LABELS[currentMes].split(' ')[0].toLowerCase()}${leadSoloNuevos()?' · creados en el mes':''}</div></div>
+    <div class="rz-kpi"><div class="rz-kpi-label">${B.kpi}${leadSoloNuevos()?' (nuevos)':''}</div><div class="rz-kpi-val">${T.leads.toLocaleString()}</div><div class="rz-kpi-sub">${scope} · DARWIN ${MES_LABELS[currentMes].split(' ')[0].toLowerCase()}${leadSoloNuevos()?' · creados en el mes':''}</div></div>
     <div class="rz-kpi"><div class="rz-kpi-label">Total ventas</div><div class="rz-kpi-val">${T.ventas.toLocaleString()}</div><div class="rz-kpi-sub">${PRODUCTOS[currentProd].label} · reporte comercial</div></div>
-    <div class="rz-kpi"><div class="rz-kpi-label">${leadSoloNuevos()?'Ratio ventas / leads nuevos':'Conversión total'}</div><div class="rz-kpi-val">${T.conv===null?'—':T.conv.toFixed(1)+'%'}</div><div class="rz-kpi-sub">${leadSoloNuevos()?'ventas totales ÷ leads nuevos · no atribuible solo a nuevos':'ventas ÷ leads'}</div></div>
+    <div class="rz-kpi"><div class="rz-kpi-label">${leadSoloNuevos()?'Ratio ventas / leads nuevos':'Conversión total'}</div><div class="rz-kpi-val">${T.conv===null?'—':T.conv.toFixed(1)+'%'}</div><div class="rz-kpi-sub">${leadSoloNuevos()?`ventas totales ÷ ${rzLeadStageFilter==='todos'?'leads':B.sub} nuevos · no atribuible solo a nuevos`:'Ventas ÷ '+B.sub}</div></div>
     <div class="rz-kpi"><div class="rz-kpi-label">Cumplimiento total</div><div class="rz-kpi-val">${T.cump===null?'—':T.cump.toFixed(1)+'%'}</div><div class="rz-kpi-sub"><i class="rz-dot ${cumpCls}" style="margin-left:0;"></i>${T.ventas} de ${T.meta} meta</div></div>`;
   // escala dinámica de conversión: terciles de las zonas visibles con leads
   const convs = rows.map(r=>r.conv).filter(v=>v!==null).sort((a,b)=>a-b);
@@ -4124,7 +4178,7 @@ function renderRegionZona(){
   }
   // head
   document.getElementById('rzHead').innerHTML = RZ_COLS.map(c=>{
-    const act = c.key===k; return `<th class="${c.num?'num':''} ${act?'sorted':''}" onclick="rzSortBy('${c.key}')">${c.label}${act?(d===1?' ▲':' ▼'):''}</th>`;
+    const act = c.key===k; return `<th class="${c.num?'num':''} ${act?'sorted':''}" onclick="rzSortBy('${c.key}')">${c.key==='leads'?B.col:c.label}${act?(d===1?' ▲':' ▼'):''}</th>`;
   }).join('');
   // body
   const cells = r => r.extra ? `<td class="num">${r.leads.toLocaleString()}</td><td class="num" style="color:#888780">—</td><td class="num" style="color:#888780;font-size:11px;">sin meta propia</td><td class="num" style="color:#888780">—</td><td class="num">${rzCumpBadge(null)}</td>` : `<td class="num">${r.leads.toLocaleString()}</td><td class="num">${r.ventas}</td><td class="num">${rzConvCell(r.conv,t,maxConv,top3.has(r.zona))}</td><td class="num">${r.meta}</td><td class="num">${rzCumpBadge(r.cump)}</td>`;
@@ -4142,7 +4196,8 @@ function renderRegionZona(){
   document.getElementById('rzBody').innerHTML = html;
   // nota
   const fueraTxt = fuera.length ? fuera.map(([z,n])=>`${z} (${n.toLocaleString()})`).join(', ') : 'ninguno';
-  document.getElementById('rzNote').innerHTML = `Leads: DARWIN del mes seleccionado (${MES_LABELS[currentMes]}), sin filtro de programa (DARWIN no separa programas). Ventas y meta: reporte comercial, canal Digital, programa <b>${PRODUCTOS[currentProd].label}</b>; la meta Digital es única y compartida entre programas. La clasificación prioriza al gestor vigente, después la región explícita DARWIN y, cuando figura "Otros" o falta, aplica equivalencias de pipeline: "… PC" = zona base (ej. "Lima Sur 1 PC" = Lima Sur 1) · "Lima Centro" = Lima Centro 1 · "Norte Chico" = Huacho · "Tarapoto" = Huanuco · "Hub Arequipa" = Arequipa 2 · "Hub Minka" = Lima Norte 1. Sin gestor vigente, "Lima LinkTower", "Inbound Sofia", "Avisos gestores", "Facebook messenger" y Alesecorp ("Alese Norte" / "Alese Sur", desde el 10/10) se agrupan en Lima como filas sin meta ni ventas propias. Los pipelines sin asignación válida permanecen en "Sin región".${fuera.length? ' Pipelines sin región reconocida: '+fueraTxt+'.':''}`;
+  document.getElementById('rzNote').innerHTML = `Leads: DARWIN del mes seleccionado (${MES_LABELS[currentMes]}), sin filtro de programa (DARWIN no separa programas). Ventas y meta: reporte comercial, canal Digital, programa <b>${PRODUCTOS[currentProd].label}</b>; la meta Digital es única y compartida entre programas. La clasificación prioriza al gestor vigente, después la región explícita DARWIN y, cuando figura "Otros" o falta, aplica equivalencias de pipeline: "… PC" = zona base (ej. "Lima Sur 1 PC" = Lima Sur 1) · "Lima Centro" = Lima Centro 1 · "Norte Chico" = Huacho · "Tarapoto" = Huanuco · "Hub Arequipa" = Arequipa 2 · "Hub Minka" = Lima Norte 1. Sin gestor vigente, "Lima LinkTower", "Inbound Sofia", "Avisos gestores", "Facebook messenger" y Alesecorp ("Alese Norte" / "Alese Sur", desde el 10/10) se agrupan en Lima como filas sin meta ni ventas propias. Los pipelines sin asignación válida permanecen en "Sin región".${fuera.length? ' Pipelines sin región reconocida: '+fueraTxt+'.':''}`+
+    `<br><b>Base de conversión:</b> ${B.nota}${leadSoloNuevos()?', limitados a los creados en el mes':''}. Las ventas provienen del reporte comercial; el selector modifica únicamente la base de leads del ratio y no atribuye ventas individuales a una etapa de DARWIN.`;
 }
 
 // ===== Filtro local de pipeline DARWIN para Funnel y Ranking =====
@@ -4486,18 +4541,6 @@ const FC_STAGE_LABELS = {
   esc:'Escalado a asesor', e5:'Calificados'
 };
 const FC_COLORS = ['#F8B686','#F2925A','#E85B1D','#C6401A','#8C2A12'];
-let fcCompOpen = false;   // composición de leads del Funnel Comercial: contraída por defecto; se conserva al cambiar mes / filtros
-function fcCompLabel(open){ return open ? 'Ocultar composición de leads' : 'Ver composición de leads'; }
-function toggleFcComp(){
-  fcCompOpen = !fcCompOpen;
-  const box = document.getElementById('fcCompCollapse'), btn = document.getElementById('fcCompToggle');
-  if(box) box.classList.toggle('is-open', fcCompOpen);
-  if(btn){
-    btn.setAttribute('aria-expanded', String(fcCompOpen));
-    btn.querySelector('.fc-comp-toggle-text').textContent = fcCompLabel(fcCompOpen);
-  }
-}
-
 function setupFcChips(){
   document.getElementById('selFcMes').value = fcMes;
 }
@@ -4598,7 +4641,7 @@ function renderFunnelComercial(){
   if(GF.gestor) labelParts.push(GF.gestor);
   document.getElementById('fcZonaLabel').textContent = labelParts.length ? ' — '+labelParts.join(' · ') : ' — Nacional';
 
-  // Total de leads del mes (no se modifica): TODOS los leads filtrados, cada persona una sola vez
+  // Total de leads del mes: TODOS los leads filtrados, cada persona una sola vez
   const totalLeads = filtered.length;
 
   // Composición del total — misma clasificación que el "Funnel de origen" (renderFunnelOrigen):
@@ -4611,7 +4654,8 @@ function renderFunnelComercial(){
     else if(l.contactado) fcReconAt.push(l);
     else fcReconNoAt.push(l);
   });
-  // Base comercial = nuevos + recontactados atendidos (los no atendidos quedan fuera del recorrido)
+  // ===== B. Cálculos de las tarjetas inferiores (ventas y conversiones) =====
+  // Base comercial = nuevos + recontactados atendidos. NO alimenta las etapas superiores.
   const baseLeads = fcNuevos.concat(fcReconAt);
   const baseCount = baseLeads.length;
   const pctOf = (a,b) => b>0 ? (a/b*100) : 0;
@@ -4625,6 +4669,18 @@ function renderFunnelComercial(){
     counts.push(c);
   }
 
+  // ===== A. Cálculos del funnel superior: 100% de los leads del periodo (filtered) =====
+  // Etapas 1–4: acumulado según la etapa más avanzada registrada. Escalated y Calificados: ramas excluyentes.
+  // DARWIN puede derivar a Escalated desde cualquier etapa (p. ej. por inactividad en 1, 2 o 3) y la base solo guarda la etapa
+  // más avanzada, no el historial: los acumulados son estimados y las dos ramas se miden contra el total de leads.
+  const enEtapas = (...et) => filtered.filter(l => et.includes(l.stage)).length;
+  const upCal = enEtapas('e5','e6','e7','e8');
+  const upEsc = enEtapas('esc');
+  const upPlan = enEtapas('e4') + upEsc + upCal;
+  const upTicket = enEtapas('e3') + upPlan;
+  const upIntencion = enEtapas('e2') + upTicket;
+  const upSaludo = enEtapas('e1') + upIntencion;
+
   // venta: viene del reporte comercial (imágenes) del mes elegido en el funnel, NUNCA de DARWIN / etapa 8
   // al nivel del filtro global (región / zona); las ventas no se abren por gestor
   const p = MESES_DATA[fcMes][currentProd];
@@ -4636,78 +4692,43 @@ function renderFunnelComercial(){
   const ratioOk = ventaCount!==null && !GF.gestor;
   const sinRatio = GF.gestor ? 'Conversión no disponible: las ventas no se abren por gestor' : 'Sin ventas en el reporte comercial para este filtro';
 
-  // ---- bloque 1: total de leads del mes ----
-  let html = `<div class="fc-row fc-total-row">
-      <div class="fc-stage" style="width:100%;">
-        <div class="fc-stage-name">${leadSoloNuevos()?'Total leads nuevos del mes':'Total leads del mes'}</div>
-        <div class="fc-stage-count">${totalLeads.toLocaleString()}</div>
-        <div class="fc-stage-conv">100% · nuevos + recontactados atendidos + recontactados no atendidos</div>
+  // ---- recorrido superior: total → 1 saludo → 2 intención → 3 ticket → 4 plan → (Escalated | Calificados) ----
+  const p1 = (a,b) => pctOf(a,b).toFixed(1)+'%';
+  const stage = (nombre, desc, n, conv, color, ancho) => `<div class="fc-stage" style="${ancho?`width:${ancho}%;`:''}background:${color};">
+        <div class="fc-stage-name">${nombre}</div>
+        <div class="fc-stage-desc">${desc}</div>
+        <div class="fc-stage-count">${n.toLocaleString()}</div>
+        <div class="fc-stage-conv">${conv}</div>
+      </div>`;
+  const lateral = (n, cls) => `<div class="fc-side-label ${cls}"><b>${p1(n,totalLeads)}</b>del total de leads</div>`;
+  const baja = '<div class="fc-down">▼</div>';
+  const etapas = [
+    ['1. Saludo y captura', 'Iniciaron la interacción con Sofía', upSaludo, totalLeads, 'total de leads', '#EF8244'],
+    ['2. Intención de compra', 'Manifestaron interés en adquirir un vehículo', upIntencion, upSaludo, 'saludo y captura', '#E9692B'],
+    ['3. Ticket del vehículo', 'Identificaron presupuesto o valor del vehículo', upTicket, upIntencion, 'intención de compra', '#DF5519'],
+    ['4. Presentación del plan', 'Avanzaron a la propuesta comercial de AutoPlan', upPlan, upTicket, 'ticket del vehículo', '#D04A17']
+  ];
+  // ancho: proporcional al total, con mínimo legible y siempre algo menor que la etapa anterior
+  let w = 100;
+  const html = `<div class="fc-row fc-total-row">
+      ${stage(leadSoloNuevos()?'Total de leads nuevos del mes':'Total de leads del mes', 'Base del periodo seleccionado', totalLeads, '100%', FC_COLORS[2], 100)}
+      <div class="fc-side-label is-right"><b>100%</b>del total de leads</div>
+    </div>` + etapas.map(([nom,desc,n,prev,ref,color],i)=>{
+      w = Math.min(w-3, Math.max(62-i*3, pctOf(n,totalLeads)));
+      return `${baja}<div class="fc-row">
+      ${stage(nom, desc, n, p1(n,prev)+' vs. '+ref, color, w.toFixed(1))}
+      ${lateral(n,'is-right')}
+    </div>`; }).join('') + `
+    <div class="fc-row"><div class="fc-fork" aria-hidden="true"><i class="stem"></i><i class="bar"></i><i class="leg l"></i><i class="leg r"></i><b class="l">▼</b><b class="r">▼</b></div></div>
+    <div class="fc-row">
+      ${lateral(upEsc,'is-left')}
+      <div class="fc-branches">
+        ${stage('Escalado a asesor (Escalated)', 'Derivados para la atención de un gestor', upEsc, p1(upEsc,totalLeads)+' vs. total de leads', FC_COLORS[3])}
+        ${stage('Calificados', 'Alcanzaron la calificación comercial o una etapa posterior', upCal, p1(upCal,totalLeads)+' vs. total de leads', FC_COLORS[4])}
       </div>
-      <div class="fc-side-label"><b>100%</b>del total de leads</div>
+      ${lateral(upCal,'is-right')}
     </div>
-    <div class="fc-row"><div style="text-align:center;"><button type="button" class="fc-comp-toggle" id="fcCompToggle" aria-expanded="${fcCompOpen}" aria-controls="fcCompCollapse" onclick="toggleFcComp()"><span class="fc-comp-toggle-icon" aria-hidden="true">▼</span><span class="fc-comp-toggle-text">${fcCompLabel(fcCompOpen)}</span></button></div><div></div></div>`;
-
-  // ---- bloques 2 y 3: desglose + base comercial + excluidos (sección contraíble) ----
-  const mesNom = (FC_MES_NOMBRE[fcMes] || fcMes).toLowerCase();
-  html += `<div class="fc-comp-collapse${fcCompOpen?' is-open':''}" id="fcCompCollapse"><div class="fc-comp-inner"><div class="fc-comp">
-      <div class="fc-stage fc-comp-card fc-comp-n">
-        <div class="fc-stage-name">Leads nuevos</div>
-        <div class="fc-stage-count">${fcNuevos.length.toLocaleString()}</div>
-        <div class="fc-stage-conv">${pctOf(fcNuevos.length,totalLeads).toFixed(1)}% del total</div>
-        <div class="fc-stage-sub">creados en ${esc(mesNom)}</div>
-      </div>
-      <div class="fc-stage fc-comp-card fc-comp-r">
-        <div class="fc-stage-name">Recontactados atendidos</div>
-        <div class="fc-stage-count">${fcReconAt.length.toLocaleString()}</div>
-        <div class="fc-stage-conv">${pctOf(fcReconAt.length,totalLeads).toFixed(1)}% del total</div>
-        <div class="fc-stage-sub">meses anteriores · con respuesta de un gestor</div>
-      </div>
-      <div class="fc-stage fc-comp-card fc-comp-x">
-        <div class="fc-stage-name">Recontactados no atendidos</div>
-        <div class="fc-stage-count">${fcReconNoAt.length.toLocaleString()}</div>
-        <div class="fc-stage-conv">${pctOf(fcReconNoAt.length,totalLeads).toFixed(1)}% del total</div>
-        <div class="fc-stage-sub">meses anteriores · sin respuesta de un gestor</div>
-      </div>
-      <div class="fc-base">
-        <div class="fc-bracket"></div>
-        <div class="fc-bracket-stem"></div>
-        <div class="fc-base-box">
-          <div class="fc-base-label">Leads que ingresan al funnel</div>
-          <div class="fc-base-count">${baseCount.toLocaleString()}</div>
-          <div class="fc-base-pct">${pctOf(baseCount,totalLeads).toFixed(1)}% del total · nuevos + recontactados atendidos</div>
-        </div>
-      </div>
-      <div class="fc-excl">
-        <div class="fc-excl-stem"></div>
-        <div class="fc-excl-box">
-          <div class="fc-excl-label">Excluidos del funnel comercial</div>
-          <div class="fc-excl-count">${fcReconNoAt.length.toLocaleString()}</div>
-          <div class="fc-excl-sub">${pctOf(fcReconNoAt.length,totalLeads).toFixed(1)}% del total · parte del total del mes</div>
-          <div class="fc-stop">⊘ No continúan a las siguientes etapas</div>
-        </div>
-      </div>
-    </div></div></div>
-    <div class="fc-into">▼ Recorrido comercial · base ${baseCount.toLocaleString()} leads</div>`;
-
-  // ---- bloque 4: etapas DARWIN desde la base comercial ----
-  for(let i=1;i<FC_STAGE_ORDER.length;i++){
-    const key = FC_STAGE_ORDER[i];
-    const count = counts[i];
-    const prevCount = counts[i-1];
-    const conv = prevCount>0 ? (count/prevCount*100) : 0;
-    const pctDelTotal = pctOf(count,totalLeads);
-    const pctDeBase = pctOf(count,baseCount);
-    const widthPct = Math.max(38, pctDelTotal)   // ancho mínimo legible; la proporción real se lee en el % lateral;
-    html += `<div class="fc-row">
-      <div class="fc-stage" style="width:${widthPct}%;background:${FC_COLORS[i]};">
-        <div class="fc-stage-name">${i}. ${FC_STAGE_LABELS[key]}</div>
-        <div class="fc-stage-count">${count.toLocaleString()}</div>
-        <div class="fc-stage-conv">${conv.toFixed(1)}% vs. ${i===1?'base comercial':'etapa anterior'}</div>
-      </div>
-      <div class="fc-side-label"><b>${pctDelTotal.toFixed(1)}%</b>del total de leads<small>${pctDeBase.toFixed(1)}% de la base</small></div>
-    </div>`;
-    if(i < FC_STAGE_ORDER.length-1) html += `<div class="fc-row"><div style="text-align:center;color:#666;font-size:14px;">▼</div><div></div></div>`;
-  }
+    <div class="fc-est">Acumulados de las etapas 1–4 estimados según el orden de las etapas: la base registra solo la etapa más avanzada de cada lead y DARWIN puede derivar a un asesor antes de la etapa 4. Por eso Escalated y Calificados se miden sobre el total de leads.</div>`;
   document.getElementById('fcStages').innerHTML = html;
   if(typeof renderFunnelOrigen==='function') renderFunnelOrigen(filtered, fcFrom, fcTo);
 
@@ -4787,8 +4808,51 @@ function setAcumVista(v){
     : 'Comparación de curvas de venta acumulada (Total AutoPlan: Alesecorp + Convenio + Punto Propio + Digital)';
   renderVentasAcumChart();
 }
+// ===== Comparativo de ventas acumuladas al día de corte =====
+// Corte = último dato válido del mes más reciente de la serie (no usa la fecha del dispositivo; null no cuenta como venta).
+function acumValido(v){ return typeof v==='number' && isFinite(v); }
+function acumKpiDatos(cum){
+  const dias = HIST_VENTAS_DIA.dias_en_mes, meses = Object.keys(dias);   // orden calendario
+  let act = -1;
+  meses.forEach((m,i)=>{ if((cum[m]||[]).some(acumValido)) act = i; });
+  if(act<0) return null;
+  const serie = cum[meses[act]];
+  let corte = serie.length;
+  while(!acumValido(serie[corte-1])) corte--;
+  // año de la fuente: el de RAW.fecha_max (si la serie aún termina en un mes posterior a ese, es del año previo)
+  const [fy,fm] = String(RAW.fecha_max).split('-').map(Number);
+  const anio = act+1>fm ? fy-1 : fy;
+  const alCorte = i => {
+    const m = meses[i], dia = Math.min(corte, dias[m]), v = (cum[m]||[])[dia-1];
+    return { i, dia, corto:dia<corte, nombre:HIST_VENTAS_DIA.mes_label[m]+' '+anio, valor:acumValido(v)?v:null };
+  };
+  const previos = meses.slice(0,act).map((_,i)=>alCorte(i));
+  let mejor = null;
+  previos.forEach(p=>{ if(p.valor!==null && (!mejor || p.valor>=mejor.valor)) mejor = p; });   // empate: el más reciente
+  return { corte, anio, actual:alCorte(act), anterior:previos[act-1]||null, mejor };
+}
+function renderAcumKpis(cum){
+  const D = acumKpiDatos(cum), grid = document.getElementById('acumKpis'), tit = document.getElementById('acumKpiTitle');
+  if(!D){ tit.textContent = 'Comparativo de ventas acumuladas'; grid.innerHTML = '<div class="ak-card"><div class="v nd">Sin datos</div></div>'; return; }
+  tit.textContent = 'Comparativo de ventas acumuladas al día '+D.corte;
+  const num = n => n.toLocaleString('en-US'), p2 = n => String(n).padStart(2,'0');
+  const fecha = x => p2(x.dia)+'/'+p2(x.i+1)+'/'+D.anio;
+  const variacion = ref => {
+    const dif = D.actual.valor-ref.valor, sg = dif>0?'+':dif<0?'−':'';
+    const pct = ref.valor!==0 ? sg+Math.abs(dif/ref.valor*100).toFixed(1)+'%' : '% n/d';
+    return `<div class="d ${dif>0?'cm-up':dif<0?'cm-down':'cm-eq'}">${dif>0?'▲ ':dif<0?'▼ ':''}${sg}${num(Math.abs(dif))} (${pct}) <span>${D.actual.nombre.split(' ')[0]} vs. ${ref.nombre.split(' ')[0]}</span></div>`;
+  };
+  const trofeo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3v1a4 4 0 0 0 4 4M17 5h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4"/></svg>';
+  const card = (cls, icono, etiqueta, x) => {
+    const cab = `<div class="ak-card ${cls}"><div class="l">${icono}${etiqueta}</div><div class="m">${x?x.nombre:'—'}</div>`;
+    if(!x || x.valor===null) return cab+`<div class="v nd">Sin datos</div><div class="s">${x?'Sin información al '+fecha(x):'No hay meses anteriores con información a este corte'}</div></div>`;
+    return cab+`<div class="v">${num(x.valor)} <small>ventas</small></div>${cls?variacion(x):''}${x.corto?`<div class="s">Mes de ${x.dia} días (corte al día ${x.dia})</div>`:''}</div>`;
+  };
+  grid.innerHTML = card('', '', 'Mes actual', D.actual)+card('prev', '', 'Mes anterior', D.anterior)+card('best', trofeo, 'Mejor mes histórico', D.mejor);
+}
 function renderVentasAcumChart(){
   const cum = acumVista==='digital' ? HIST_VENTAS_DIA.cumulative : HIST_VENTAS_DIA.cumulative_total;
+  renderAcumKpis(cum);
   const mesLabel = HIST_VENTAS_DIA.mes_label;
   const maxDias = Math.max(...Object.values(HIST_VENTAS_DIA.dias_en_mes));
   const labels = Array.from({length:maxDias}, (_,i)=>'Día '+(i+1));
