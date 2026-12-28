@@ -1,0 +1,26 @@
+<div id="cargaDatos" role="status" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);font:600 16px Montserrat,sans-serif;color:#434DAF;text-align:center;padding:24px;">Cargando leads de Darwin…</div>
+<button id="datosNuevos" type="button" hidden onclick="location.reload()" style="position:fixed;right:20px;bottom:20px;z-index:9999;border:0;border-radius:8px;padding:12px 18px;background:#E85B1D;color:#fff;font:700 14px Montserrat,sans-serif;cursor:pointer;">Hay datos nuevos · Actualizar</button>
+<script>
+(function(){
+  const aviso = document.getElementById('cargaDatos');
+  function cargar(src, ok, mal){
+    const s = document.createElement('script');
+    s.src = src + '?t=' + Date.now(); s.onload = ok; s.onerror = mal; document.body.appendChild(s);
+  }
+  function iniciar(){
+    if(!window.__RAW || !window.__RAW.LEADS){ return fallo(); }
+    const [f,h] = window.__RAW.snapshot.split(' ');
+    document.querySelectorAll('.js-snapshot').forEach(e=>{ e.textContent = f.split('-').reverse().join('/') + ' ' + h; });
+    const app = document.createElement('script');
+    app.textContent = document.getElementById('appCode').textContent;
+    document.body.appendChild(app);
+    aviso.remove();
+    // Cada 5 minutos revisa si GitHub publicó datos más recientes
+    setInterval(()=>cargar('datos/version.js', ()=>{
+      if(window.__VERSION && window.__VERSION > window.__RAW.snapshot) document.getElementById('datosNuevos').hidden = false;
+    }, ()=>{}), 300000);
+  }
+  function fallo(){ aviso.textContent = 'No se pudieron cargar los datos de Darwin (datos/leads.js). Revisa la pestaña Actions del repositorio.'; }
+  cargar('datos/leads.js', iniciar, fallo);
+})();
+</script>
