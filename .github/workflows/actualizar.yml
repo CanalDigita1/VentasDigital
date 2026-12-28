@@ -1,0 +1,48 @@
+name: Actualizar dashboard
+
+on:
+  schedule:
+    - cron: '17 0,2,12,14,16,18,20,22 * * *'   # cada 2 horas, de 7:17 a. m. a 9:17 p. m. (Lima)
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Descargar leads de Darwin (tarda unos 3 minutos)
+        env:
+          DARWIN_CSV_URL: ${{ secrets.DARWIN_CSV_URL }}
+        run: |
+          test -n "$DARWIN_CSV_URL" || { echo "Falta el secreto DARWIN_CSV_URL"; exit 1; }
+          curl -fsSL --retry 2 --retry-delay 30 --retry-all-errors --max-time 780 -o "$RUNNER_TEMP/darwin.csv" "$DARWIN_CSV_URL"
+      - name: Transformar
+        run: |
+          mkdir -p sitio
+          cp style.css sitio/
+          node scripts/preparar.mjs index.html sitio/index.html
+          node scripts/actualizar.mjs "$RUNNER_TEMP/darwin.csv" sitio/datos
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+      - id: pages
+        uses: actions/deploy-pages@v4
